@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hyliox — Stop Losing Deals</title>
+  <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:   #05050a;
+      --bg2:  #0c0c14;
+      --bg3:  #111120;
+      --p1:   #6d28d9;
+      --p2:   #8b5cf6;
+      --p3:   #a78bfa;
+      --p4:   #c4b5fd;
+      --w:    #ffffff;
+      --m:    #71717a;
+      --m2:   #a1a1aa;
+      --bdr:  rgba(255,255,255,0.06);
+      --bdrp: rgba(139,92,246,0.2);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--w);font-family:'Inter',system-ui,sans-serif;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+
+    /* ─── CANVAS particles ─────── */
+    #canvas{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55}
+
+    /* ─── ANIMATED ORBS ────────── */
+    .orbs{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+    .orb{position:absolute;border-radius:50%;filter:blur(100px);animation:drift 20s ease-in-out infinite alternate}
+    .orb1{width:700px;height:700px;background:radial-gradient(circle,rgba(109,40,217,.22),transparent);top:-250px;left:-200px;animation-duration:22s}
+    .orb2{width:500px;height:500px;background:radial-gradient(circle,rgba(124,58,237,.18),transparent);bottom:-80px;right:-120px;animation-duration:18s;animation-delay:-8s}
+    .orb3{width:350px;height:350px;background:radial-gradient(circle,rgba(76,29,149,.2),transparent);top:40%;left:60%;animation-duration:26s;animation-delay:-5s}
+    @keyframes drift{0%{transform:translate(0,0) scale(1)}50%{transform:translate(50px,30px) scale(1.06)}100%{transform:translate(-30px,70px) scale(.94)}}
+
+    /* ─── NAV ──────────────────── */
+    nav{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:200;width:calc(100% - 3rem);max-width:1100px;
+      padding:.85rem 1.6rem;display:flex;align-items:center;justify-content:space-between;
+      backdrop-filter:blur(28px) saturate(180%);-webkit-backdrop-filter:blur(28px) saturate(180%);
+      background:rgba(5,5,10,.6);border:1px solid var(--bdr);border-radius:14px;
+      transition:background .4s}
+    nav.scrolled{background:rgba(5,5,10,.88)}
+    .nav-logo{font-size:1.2rem;font-weight:800;letter-spacing:-.5px;
+      background:linear-gradient(135deg,#fff 50%,var(--p4));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .nav-links{display:flex;gap:2rem;list-style:none;align-items:center}
+    .nav-links a{color:var(--m2);text-decoration:none;font-size:.875rem;font-weight:500;transition:color .2s}
+    .nav-links a:hover{color:var(--w)}
+    .nav-cta{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff!important;
+      padding:.5rem 1.2rem;border-radius:8px;font-weight:700!important;font-size:.82rem!important;
+      box-shadow:0 0 22px rgba(109,40,217,.4);transition:box-shadow .3s,transform .2s!important}
+    .nav-cta:hover{box-shadow:0 0 40px rgba(109,40,217,.6)!important;transform:translateY(-1px)}
+
+    /* ─── HERO ──────────────────── */
+    .hero{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;
+      align-items:center;justify-content:center;text-align:center;padding:9rem 2rem 6rem}
+
+    .hero-eyebrow{display:inline-flex;align-items:center;gap:.5rem;padding:.35rem 1rem .35rem .55rem;
+      border-radius:100px;border:1px solid rgba(139,92,246,.3);background:rgba(109,40,217,.1);
+      font-size:.72rem;font-weight:600;color:var(--p4);letter-spacing:.4px;text-transform:uppercase;
+      margin-bottom:2rem;animation:fadeSlideDown .6s ease both}
+    .eyebrow-dot{width:6px;height:6px;border-radius:50%;background:var(--p2);box-shadow:0 0 8px var(--p2);
+      animation:pulseDot 2s ease-in-out infinite}
+    @keyframes pulseDot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.5;transform:scale(.75)}}
+    @keyframes fadeSlideDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+
+    .hero-title{font-size:clamp(3rem,7vw,6rem);font-weight:900;line-height:1.05;letter-spacing:-3px;
+      max-width:900px;margin-bottom:1.5rem;animation:fadeSlideUp .7s .1s ease both}
+    .hero-title .g{background:linear-gradient(135deg,var(--p2) 20%,var(--p4) 60%,#f0abfc);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      filter:drop-shadow(0 0 30px rgba(139,92,246,.4))}
+    @keyframes fadeSlideUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}
+
+    .hero-sub{font-size:1.1rem;color:var(--m2);max-width:500px;margin-bottom:2.8rem;
+      line-height:1.75;animation:fadeSlideUp .7s .22s ease both}
+
+    .hero-actions{display:flex;gap:.9rem;align-items:center;flex-wrap:wrap;justify-content:center;
+      margin-bottom:4rem;animation:fadeSlideUp .7s .32s ease both}
+
+    .btn-p{display:inline-flex;align-items:center;gap:.5rem;background:linear-gradient(135deg,var(--p1),var(--p2));
+      color:#fff;padding:.9rem 2rem;border-radius:10px;font-weight:700;font-size:.95rem;text-decoration:none;
+      box-shadow:0 0 40px rgba(109,40,217,.45);transition:box-shadow .3s,transform .2s;position:relative;overflow:hidden}
+    .btn-p::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,transparent 40%,rgba(255,255,255,.1));
+      opacity:0;transition:opacity .3s}
+    .btn-p:hover{box-shadow:0 0 65px rgba(109,40,217,.65);transform:translateY(-2px)}
+    .btn-p:hover::before{opacity:1}
+
+    .btn-g{display:inline-flex;align-items:center;gap:.5rem;color:var(--m2);padding:.9rem 2rem;
+      border-radius:10px;font-weight:600;font-size:.95rem;text-decoration:none;
+      border:1px solid var(--bdr);transition:color .2s,border-color .2s,background .2s}
+    .btn-g:hover{color:var(--w);border-color:rgba(255,255,255,.18);background:rgba(255,255,255,.04)}
+
+    /* Stats bar */
+    .hero-stats{display:flex;align-items:center;gap:3rem;padding:1.4rem 2.5rem;
+      border-radius:14px;background:rgba(255,255,255,.03);border:1px solid var(--bdr);
+      backdrop-filter:blur(12px);animation:fadeSlideUp .7s .44s ease both}
+    .hstat{display:flex;flex-direction:column;align-items:center}
+    .hstat-n{font-size:1.6rem;font-weight:900;letter-spacing:-1px;
+      background:linear-gradient(135deg,var(--p2),var(--p4));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .hstat-l{font-size:.7rem;color:var(--m);font-weight:500;text-transform:uppercase;letter-spacing:.5px;margin-top:.1rem}
+    .hstat-d{width:1px;height:36px;background:var(--bdr)}
+
+    /* ─── MARQUEE ───────────────── */
+    .marquee-wrap{position:relative;z-index:1;padding:2.5rem 0;overflow:hidden;
+      border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr)}
+    .marquee-wrap::before,.marquee-wrap::after{content:'';position:absolute;top:0;bottom:0;width:140px;z-index:2}
+    .marquee-wrap::before{left:0;background:linear-gradient(to right,var(--bg),transparent)}
+    .marquee-wrap::after{right:0;background:linear-gradient(to left,var(--bg),transparent)}
+    .marquee-track{display:flex;gap:4rem;width:max-content;animation:marquee 28s linear infinite}
+    @keyframes marquee{to{transform:translateX(-50%)}}
+    .m-logo{font-size:.92rem;font-weight:700;color:rgba(255,255,255,.18);white-space:nowrap}
+
+    /* ─── LAYOUT ────────────────── */
+    .wrap{max-width:1140px;margin:0 auto;padding:0 2rem;position:relative;z-index:1}
+    .sec{padding:7rem 0}
+    .sec-label{display:inline-flex;align-items:center;gap:.5rem;font-size:.7rem;font-weight:700;
+      text-transform:uppercase;letter-spacing:2px;color:var(--p3);margin-bottom:.9rem}
+    .sec-label::before{content:'';width:18px;height:1px;background:var(--p2)}
+    .sec-h{font-size:clamp(2.2rem,4vw,3.2rem);font-weight:800;letter-spacing:-1.5px;line-height:1.12;margin-bottom:1rem}
+    .sec-p{color:var(--m2);font-size:1rem;max-width:480px;line-height:1.75;margin-bottom:3.5rem}
+
+    /* ─── FEATURES GRID ─────────── */
+    .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;
+      background:var(--bdr);border-radius:18px;overflow:hidden;border:1px solid var(--bdr)}
+    .feat-cell{background:var(--bg2);padding:2.2rem;position:relative;overflow:hidden;
+      transition:background .3s}
+    .feat-cell:hover{background:var(--bg3)}
+    .feat-cell::after{content:'';position:absolute;inset:0;
+      background:linear-gradient(135deg,rgba(109,40,217,.07),transparent);opacity:0;transition:opacity .3s}
+    .feat-cell:hover::after{opacity:1}
+    /* glow line top on hover */
+    .feat-cell::before{content:'';position:absolute;top:0;left:0;right:0;height:1px;
+      background:linear-gradient(90deg,transparent,var(--p2),transparent);opacity:0;transition:opacity .4s}
+    .feat-cell:hover::before{opacity:1}
+    .feat-ico{width:40px;height:40px;border-radius:9px;background:rgba(109,40,217,.14);
+      border:1px solid rgba(109,40,217,.25);display:flex;align-items:center;justify-content:center;
+      font-size:1.1rem;margin-bottom:1.2rem}
+    .feat-cell h3{font-size:.975rem;font-weight:700;margin-bottom:.5rem;letter-spacing:-.2px}
+    .feat-cell p{font-size:.875rem;color:var(--m);line-height:1.65}
+
+    /* ─── SHOWCASE ──────────────── */
+    .showcase{padding:0 0 7rem;position:relative;z-index:1}
+    .showcase-inner{max-width:1140px;margin:0 auto;padding:0 2rem}
+    .sc-grid{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto auto;gap:1.5rem}
+
+    .sc-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:20px;padding:2.4rem;
+      position:relative;overflow:hidden;transition:border-color .35s,transform .35s,box-shadow .35s}
+    .sc-card:hover{border-color:var(--bdrp);transform:translateY(-4px);box-shadow:0 20px 60px rgba(109,40,217,.15)}
+    .sc-card::before{content:'';position:absolute;top:0;left:15%;right:15%;height:1px;
+      background:linear-gradient(90deg,transparent,var(--p2),transparent);opacity:0;transition:opacity .4s}
+    .sc-card:hover::before{opacity:1}
+    .sc-glow{position:absolute;width:350px;height:350px;border-radius:50%;
+      background:radial-gradient(circle,rgba(109,40,217,.12),transparent);bottom:-150px;right:-100px;pointer-events:none}
+    .sc-card.span-col{grid-row:1/3}
+    .sc-card h3{font-size:1.4rem;font-weight:800;letter-spacing:-.5px;margin-bottom:.7rem}
+    .sc-card>p{color:var(--m2);font-size:.92rem;line-height:1.7}
+
+    /* Terminal */
+    .terminal{margin-top:1.8rem;background:rgba(0,0,0,.55);border:1px solid rgba(109,40,217,.2);
+      border-radius:12px;overflow:hidden;font-family:'SF Mono','Fira Code',monospace;font-size:.78rem}
+    .term-bar{display:flex;align-items:center;gap:.45rem;padding:.7rem 1rem;
+      background:rgba(255,255,255,.03);border-bottom:1px solid rgba(255,255,255,.05)}
+    .term-dot{width:10px;height:10px;border-radius:50%}
+    .term-body{padding:1.2rem 1.3rem;line-height:2.1}
+    .tk{color:var(--p3)}.tv{color:#34d399}.td{color:rgba(255,255,255,.25)}
+    /* Typing cursor on last line */
+    .cursor{display:inline-block;width:7px;height:14px;background:var(--p2);
+      margin-left:2px;animation:blink .9s step-end infinite;vertical-align:middle}
+    @keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+
+    /* Stat cards */
+    .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.8rem}
+    .s-card{background:rgba(109,40,217,.08);border:1px solid rgba(109,40,217,.15);border-radius:12px;padding:1.2rem 1.4rem}
+    .s-n{font-size:2.2rem;font-weight:900;letter-spacing:-1.5px;
+      background:linear-gradient(135deg,var(--p2),var(--p4));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    .s-l{font-size:.72rem;color:var(--m);margin-top:.2rem;font-weight:500}
+
+    /* Pills */
+    .pill-grid{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.5rem}
+    .pill{display:inline-flex;align-items:center;gap:.45rem;padding:.4rem .9rem;border-radius:8px;
+      border:1px solid rgba(139,92,246,.2);background:rgba(109,40,217,.08);font-size:.77rem;font-weight:600;color:var(--p4)}
+
+    /* ─── TESTIMONIALS ──────────── */
+    .testi-sec{padding:0 0 7rem;position:relative;z-index:1}
+    .testi-inner{max-width:1140px;margin:0 auto;padding:0 2rem}
+    .testi-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+    .testi-card{background:var(--bg2);border:1px solid var(--bdr);border-radius:16px;padding:2rem;
+      transition:border-color .3s,transform .3s}
+    .testi-card:hover{border-color:var(--bdrp);transform:translateY(-3px)}
+    .testi-stars{color:#fbbf24;font-size:.85rem;margin-bottom:1rem}
+    .testi-quote{font-size:.9rem;color:var(--m2);line-height:1.7;margin-bottom:1.5rem}
+    .testi-author{display:flex;align-items:center;gap:.75rem}
+    .testi-avatar{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--p1),var(--p3));
+      display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:700}
+    .testi-name{font-size:.875rem;font-weight:600}
+    .testi-role{font-size:.75rem;color:var(--m)}
+
+    /* ─── FAQ ───────────────────── */
+    .faq-sec{padding:7rem 0;position:relative;z-index:1}
+    .faq-inner{max-width:680px;margin:0 auto;padding:0 2rem}
+    .faq-list{margin-top:3rem}
+    .faq-it{border-bottom:1px solid var(--bdr)}
+    .faq-q{display:flex;justify-content:space-between;align-items:center;gap:1rem;
+      padding:1.4rem 0;cursor:pointer;font-size:.975rem;font-weight:600;color:var(--m2);
+      transition:color .2s;user-select:none}
+    .faq-q:hover{color:var(--w)}
+    .faq-icon{flex-shrink:0;width:22px;height:22px;border-radius:50%;border:1px solid var(--bdrp);
+      display:flex;align-items:center;justify-content:center;font-size:.85rem;color:var(--p3);
+      transition:background .3s,transform .35s}
+    .faq-it.open .faq-q{color:var(--w)}
+    .faq-it.open .faq-icon{background:rgba(139,92,246,.15);transform:rotate(45deg)}
+    .faq-ans{max-height:0;overflow:hidden;font-size:.9rem;color:var(--m);line-height:1.8;
+      transition:max-height .4s cubic-bezier(.4,0,.2,1),padding .3s}
+    .faq-it.open .faq-ans{max-height:200px;padding-bottom:1.5rem}
+
+    /* ─── CTA ───────────────────── */
+    .cta-sec{padding:4rem 2rem 8rem;position:relative;z-index:1}
+    .cta-box{max-width:720px;margin:0 auto;border-radius:24px;
+      border:1px solid rgba(139,92,246,.22);
+      background:linear-gradient(135deg,rgba(12,12,20,.92),rgba(11,11,22,.96));
+      padding:5rem 3.5rem;text-align:center;position:relative;overflow:hidden}
+    .cta-box::before{content:'';position:absolute;inset:0;
+      background:radial-gradient(ellipse 60% 40% at 50% 0%,rgba(109,40,217,.18),transparent),
+                radial-gradient(ellipse 40% 50% at 80% 100%,rgba(139,92,246,.1),transparent);
+      pointer-events:none}
+    .cta-box::after{content:'';position:absolute;top:0;left:20%;right:20%;height:1px;
+      background:linear-gradient(90deg,transparent,rgba(139,92,246,.7),transparent)}
+    .cta-box h2{font-size:clamp(2rem,4vw,3rem);font-weight:900;letter-spacing:-1.5px;line-height:1.1;
+      margin-bottom:1rem;position:relative}
+    .cta-box>p{color:var(--m2);font-size:.98rem;margin-bottom:2.5rem;position:relative}
+    .input-row{display:flex;gap:.75rem;max-width:460px;margin:0 auto;position:relative}
+    .input-row input{flex:1;background:rgba(255,255,255,.05);border:1px solid var(--bdr);
+      border-radius:10px;padding:.88rem 1.2rem;color:var(--w);font-size:.9rem;font-family:inherit;
+      outline:none;transition:border-color .2s,background .2s}
+    .input-row input::placeholder{color:var(--m)}
+    .input-row input:focus{border-color:var(--p2);background:rgba(139,92,246,.07)}
+    .input-row button{background:linear-gradient(135deg,var(--p1),var(--p2));color:#fff;border:none;
+      border-radius:10px;padding:.88rem 1.5rem;font-weight:700;font-size:.875rem;cursor:pointer;
+      font-family:inherit;white-space:nowrap;box-shadow:0 0 32px rgba(109,40,217,.45);
+      transition:box-shadow .3s,transform .2s}
+    .input-row button:hover{box-shadow:0 0 55px rgba(109,40,217,.65);transform:translateY(-1px)}
+    .cta-note{font-size:.72rem;color:var(--m);margin-top:1rem;position:relative}
+
+    /* ─── FOOTER ────────────────── */
+    footer{position:relative;z-index:1;border-top:1px solid var(--bdr);padding:2rem 3rem;
+      display:flex;align-items:center;justify-content:space-between;max-width:1140px;margin:0 auto}
+    .foot-logo{font-size:1.1rem;font-weight:800;letter-spacing:-.5px;
+      background:linear-gradient(135deg,#fff 50%,var(--p4));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+    footer nav{display:flex;gap:2rem}
+    footer nav a{color:var(--m);text-decoration:none;font-size:.82rem;font-weight:500;transition:color .2s}
+    footer nav a:hover{color:var(--w)}
+    .foot-copy{font-size:.78rem;color:var(--m)}
+
+    /* ─── RESPONSIVE ────────────── */
+    @media(max-width:768px){
+      .feat-grid,.sc-grid,.testi-grid{grid-template-columns:1fr}
+      .sc-card.span-col{grid-row:auto}
+      nav{top:.5rem;width:calc(100% - 2rem);padding:.75rem 1.2rem}
+      .nav-links li:not(:last-child){display:none}
+      .hero-stats{flex-wrap:wrap;gap:1.5rem;padding:1rem 1.5rem}
+      .hstat-d{display:none}
+      footer{flex-direction:column;gap:1.5rem;text-align:center;padding:2rem}
+      .cta-box{padding:3rem 1.5rem}
+      .input-row{flex-direction:column}
+    }
+  </style>
+</head>
+<body>
+
+<!-- Particle canvas -->
+<canvas id="canvas"></canvas>
+
+<!-- Ambient orbs -->
+<div class="orbs">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Hyliox</div>
+  <ul class="nav-links">
+    <li><a href="#">Features</a></li>
+    <li><a href="#">Pricing</a></li>
+    <li><a href="#">Blog</a></li>
+    <li><a href="#" class="nav-cta">Get started →</a></li>
+  </ul>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-eyebrow">
+    <span class="eyebrow-dot"></span>
+    Now in beta · 500+ teams onboarded
+  </div>
+
+  <h1 class="hero-title">
+    Stop Losing Deals<br />to <span class="g">Slow Follow-Ups</span>
+  </h1>
+
+  <p class="hero-sub">
+    Automate your pipeline, qualify leads instantly, and close more — without the manual grind.
+  </p>
+
+  <div class="hero-actions">
+    <a href="#" class="btn-p">Start for free →</a>
+    <a href="#" class="btn-g">▶ Watch demo</a>
+  </div>
+
+  <div class="hero-stats">
+    <div class="hstat"><span class="hstat-n">3×</span><span class="hstat-l">More replies</span></div>
+    <div class="hstat-d"></div>
+    <div class="hstat"><span class="hstat-n">67%</span><span class="hstat-l">Faster close</span></div>
+    <div class="hstat-d"></div>
+    <div class="hstat"><span class="hstat-n">14d</span><span class="hstat-l">Avg ROI</span></div>
+    <div class="hstat-d"></div>
+    <div class="hstat"><span class="hstat-n">98%</span><span class="hstat-l">Satisfaction</span></div>
+  </div>
+</section>
+
+<!-- MARQUEE -->
+<div class="marquee-wrap" data-aos="fade-up" data-aos-duration="500">
+  <div class="marquee-track">
+    <span class="m-logo">Notion</span><span class="m-logo">Linear</span><span class="m-logo">Vercel</span>
+    <span class="m-logo">Stripe</span><span class="m-logo">Figma</span><span class="m-logo">Loom</span>
+    <span class="m-logo">Salesforce</span><span class="m-logo">HubSpot</span><span class="m-logo">Intercom</span>
+    <span class="m-logo">Zapier</span><span class="m-logo">Notion</span><span class="m-logo">Linear</span>
+    <span class="m-logo">Vercel</span><span class="m-logo">Stripe</span><span class="m-logo">Figma</span>
+    <span class="m-logo">Loom</span><span class="m-logo">Salesforce</span><span class="m-logo">HubSpot</span>
+    <span class="m-logo">Intercom</span><span class="m-logo">Zapier</span>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<div class="wrap">
+  <section class="sec">
+    <div data-aos="fade-up" data-aos-duration="600">
+      <span class="sec-label">Features</span>
+      <h2 class="sec-h">Ready for More Qualified<br />Conversations</h2>
+      <p class="sec-p">Everything your sales team needs to move faster — built for the way you actually work.</p>
+    </div>
+    <div class="feat-grid">
+      <div class="feat-cell" data-aos="fade-up" data-aos-delay="0"   data-aos-duration="500"><div class="feat-ico">⚡</div><h3>Instant Follow-Up</h3><p>Reach out within seconds — zero manual input required.</p></div>
+      <div class="feat-cell" data-aos="fade-up" data-aos-delay="70"  data-aos-duration="500"><div class="feat-ico">🎯</div><h3>AI Lead Scoring</h3><p>Prioritize the prospects most likely to convert.</p></div>
+      <div class="feat-cell" data-aos="fade-up" data-aos-delay="140" data-aos-duration="500"><div class="feat-ico">💬</div><h3>Smart Sequences</h3><p>Multi-channel cadences that feel personal, at scale.</p></div>
+      <div class="feat-cell" data-aos="fade-up" data-aos-delay="0"   data-aos-duration="500"><div class="feat-ico">📊</div><h3>Pipeline Analytics</h3><p>See exactly where deals slip — in real time.</p></div>
+      <div class="feat-cell" data-aos="fade-up" data-aos-delay="70"  data-aos-duration="500"><div class="feat-ico">🔗</div><h3>Native CRM Sync</h3><p>Salesforce, HubSpot, Pipedrive — bidirectional.</p></div>
+      <div class="feat-cell" data-aos="fade-up" data-aos-delay="140" data-aos-duration="500"><div class="feat-ico">🔒</div><h3>Enterprise-Ready</h3><p>SOC 2, GDPR, SSO, audit logs built in.</p></div>
+    </div>
+  </section>
+</div>
+
+<!-- SHOWCASE -->
+<section class="showcase">
+  <div class="showcase-inner">
+    <div data-aos="fade-up" data-aos-duration="600" style="margin-bottom:2.5rem">
+      <span class="sec-label">How it works</span>
+      <h2 class="sec-h">Your pipeline, on autopilot</h2>
+    </div>
+    <div class="sc-grid">
+      <div class="sc-card span-col" data-aos="fade-right" data-aos-duration="700">
+        <div class="sc-glow"></div>
+        <h3>Real-time intelligence</h3>
+        <p>Every lead is scored, assigned, and sequenced the moment it enters your CRM.</p>
+        <div class="terminal">
+          <div class="term-bar">
+            <div class="term-dot" style="background:#ff5f57"></div>
+            <div class="term-dot" style="background:#ffbd2e"></div>
+            <div class="term-dot" style="background:#28ca41"></div>
+          </div>
+          <div class="term-body">
+            <div><span class="td">→</span> <span class="tk">lead_detected</span>: <span class="tv">Sophie Martin</span></div>
+            <div><span class="td">→</span> <span class="tk">score</span>: <span class="tv">94 / 100</span> 🟢</div>
+            <div><span class="td">→</span> <span class="tk">sequence</span>: <span class="tv">SaaS-Demo-v3</span></div>
+            <div><span class="td">→</span> <span class="tk">next_touch</span>: <span class="tv">in 4h 12m</span></div>
+            <div><span class="td">✓ </span><span class="tv">pipeline updated</span><span class="cursor"></span></div>
+          </div>
+        </div>
+        <div class="stat-grid">
+          <div class="s-card"><div class="s-n">3×</div><div class="s-l">More replies</div></div>
+          <div class="s-card"><div class="s-n">67%</div><div class="s-l">Faster close</div></div>
+        </div>
+      </div>
+
+      <div class="sc-card" data-aos="fade-left" data-aos-duration="700" data-aos-delay="100">
+        <h3>Works with your stack</h3>
+        <p>Connect in one click. No dev required.</p>
+        <div class="pill-grid">
+          <span class="pill">🔵 HubSpot</span><span class="pill">☁️ Salesforce</span>
+          <span class="pill">💬 Slack</span><span class="pill">📧 Gmail</span>
+          <span class="pill">📮 Outlook</span><span class="pill">⚡ Zapier</span>
+          <span class="pill">📋 Notion</span><span class="pill">+ 40 more</span>
+        </div>
+      </div>
+
+      <div class="sc-card" data-aos="fade-left" data-aos-duration="700" data-aos-delay="180">
+        <h3>ROI in under 2 weeks</h3>
+        <p>Measurable results fast — or we set it up for free.</p>
+        <div class="stat-grid" style="margin-top:1.5rem">
+          <div class="s-card"><div class="s-n">14d</div><div class="s-l">Time to ROI</div></div>
+          <div class="s-card"><div class="s-n">98%</div><div class="s-l">Satisfaction</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TESTIMONIALS -->
+<section class="testi-sec">
+  <div class="testi-inner">
+    <div data-aos="fade-up" data-aos-duration="600" style="margin-bottom:2.5rem">
+      <span class="sec-label">Social proof</span>
+      <h2 class="sec-h">Loved by sales teams</h2>
+    </div>
+    <div class="testi-grid">
+      <div class="testi-card" data-aos="fade-up" data-aos-delay="0" data-aos-duration="600">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"We went from losing 40% of inbound leads to converting almost all of them within the first month. Hyliox is a no-brainer."</p>
+        <div class="testi-author">
+          <div class="testi-avatar">MR</div>
+          <div><div class="testi-name">Marc Renaud</div><div class="testi-role">Head of Sales · Qonto</div></div>
+        </div>
+      </div>
+      <div class="testi-card" data-aos="fade-up" data-aos-delay="100" data-aos-duration="600">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"The AI scoring alone saved us 6 hours per week. Our reps now focus exclusively on hot leads — close rate doubled."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#0891b2,#6d28d9)">SL</div>
+          <div><div class="testi-name">Sarah Lin</div><div class="testi-role">VP Revenue · Luma</div></div>
+        </div>
+      </div>
+      <div class="testi-card" data-aos="fade-up" data-aos-delay="200" data-aos-duration="600">
+        <div class="testi-stars">★★★★★</div>
+        <p class="testi-quote">"Setup took 20 minutes. We were ROI positive in week 2. I've never seen a sales tool this easy to justify."</p>
+        <div class="testi-author">
+          <div class="testi-avatar" style="background:linear-gradient(135deg,#059669,#6d28d9)">TD</div>
+          <div><div class="testi-name">Thomas Dupont</div><div class="testi-role">CEO · Mistral Labs</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="faq-sec">
+  <div class="faq-inner">
+    <div data-aos="fade-up" data-aos-duration="600" style="text-align:center">
+      <span class="sec-label">FAQ</span>
+      <h2 class="sec-h">Questions fréquentes</h2>
+    </div>
+    <div class="faq-list" data-aos="fade-up" data-aos-delay="100" data-aos-duration="600">
+      <div class="faq-it open">
+        <div class="faq-q" onclick="faq(this)">Can I use this for inbound and outbound?<span class="faq-icon">+</span></div>
+        <div class="faq-ans">Yes — inbound leads get instant response sequences; outbound runs on AI-powered cadences with full personalisation at scale.</div>
+      </div>
+      <div class="faq-it">
+        <div class="faq-q" onclick="faq(this)">What if we need to customize messaging?<span class="faq-icon">+</span></div>
+        <div class="faq-ans">Every sequence is fully editable. Tone, timing, channels — AI handles personalisation, you have full control.</div>
+      </div>
+      <div class="faq-it">
+        <div class="faq-q" onclick="faq(this)">Do pipeline actions run in real time?<span class="faq-icon">+</span></div>
+        <div class="faq-ans">Yes. A lead submits a form → scored, assigned, and messaged within seconds.</div>
+      </div>
+      <div class="faq-it">
+        <div class="faq-q" onclick="faq(this)">How long does onboarding take?<span class="faq-icon">+</span></div>
+        <div class="faq-ans">Most teams are live in under a day — dedicated onboarding team + proven templates included.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-sec">
+  <div class="cta-box" data-aos="zoom-in" data-aos-duration="700">
+    <h2>Ready to close more,<br /><span style="background:linear-gradient(135deg,var(--p2),var(--p4));-webkit-background-clip:text;-webkit-text-fill-color:transparent">work less?</span></h2>
+    <p>Join 500+ sales teams. Free 14-day trial. No credit card required.</p>
+    <div class="input-row">
+      <input type="email" placeholder="your@company.com" />
+      <button>Get started →</button>
+    </div>
+    <p class="cta-note">No spam. Unsubscribe anytime.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="foot-logo">Hyliox</div>
+  <nav><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Twitter</a><a href="#">GitHub</a></nav>
+  <div class="foot-copy">© 2026 Hyliox, Inc.</div>
+</footer>
+
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script>
+  /* ── AOS ─────────────────────────────────── */
+  AOS.init({ once: true, easing: 'ease-out-quart', offset: 60 });
+
+  /* ── Nav scroll darken ───────────────────── */
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  /* ── FAQ ─────────────────────────────────── */
+  function faq(el) {
+    const it = el.parentElement;
+    const open = it.classList.contains('open');
+    document.querySelectorAll('.faq-it').forEach(i => i.classList.remove('open'));
+    if (!open) it.classList.add('open');
+  }
+
+  /* ── PARTICLE CANVAS ─────────────────────── */
+  const canvas = document.getElementById('canvas');
+  const ctx    = canvas.getContext('2d');
+  let W, H, particles = [];
+
+  function resize() {
+    W = canvas.width  = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x  = Math.random() * W;
+      this.y  = Math.random() * H;
+      this.r  = Math.random() * 1.4 + .3;
+      this.vx = (Math.random() - .5) * .35;
+      this.vy = (Math.random() - .5) * .35;
+      this.a  = Math.random() * .55 + .1;
+      this.hue = 260 + Math.random() * 40;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < 0 || this.x > W || this.y < 0 || this.y > H) this.reset();
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `hsla(${this.hue},80%,70%,${this.a})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+  /* Draw connecting lines between nearby particles */
+  function drawConnections() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const dist = Math.sqrt(dx*dx + dy*dy);
+        if (dist < 100) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(139,92,246,${.12 * (1 - dist/100)})`;
+          ctx.lineWidth = .6;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function loop() {
+    ctx.clearRect(0, 0, W, H);
+    drawConnections();
+    particles.forEach(p => { p.update(); p.draw(); });
+    requestAnimationFrame(loop);
+  }
+  loop();
+
+  /* ── PARALLAX HERO TITLE ─────────────────── */
+  document.addEventListener('mousemove', e => {
+    const x = (e.clientX / W - .5) * 18;
+    const y = (e.clientY / H - .5) * 10;
+    document.querySelector('.hero-title').style.transform =
+      `translate(${x * .4}px, ${y * .3}px)`;
+    document.querySelector('.orb1').style.transform =
+      `translate(${x * 1.2}px, ${y * .8}px) scale(1)`;
+  });
+</script>
+</body>
+</html>
